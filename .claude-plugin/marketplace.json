@@ -8,7 +8,7 @@
       "name": "natural-english",
       "source": "./",
       "description": "An Agent Skill for writing and revising work documents in clear, natural English. Covers reports, meeting minutes, internal guides, research memos, proposals, slide outlines, technical articles, PR descriptions, emails, and essays, and removes prose habits that make text read as AI-written.",
-      "version": "0.1.0",
+      "version": "2.1.0",
       "author": {
         "name": "mirere-ts"
       }
