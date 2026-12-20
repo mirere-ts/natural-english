@@ -15,30 +15,22 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
-      - name: Install uv
-        uses: astral-sh/setup-uv@v5
-
       - name: Run fixture regression check
         run: dev/check-fixtures.sh
 
-      - name: Build natural-japanese.skill
-        run: |
-          set -euo pipefail
-          cd skills/natural-japanese
-          zip -r "${GITHUB_WORKSPACE}/natural-japanese.skill" SKILL.md references scripts assets \
-            -x 'scripts/__pycache__/*'
+      - name: Run script tests
+        run: python3 -m unittest discover -s dev -p 'test_*.py'
 
-      - name: Build critical-thinking.skill
+      - name: Build natural-english.skill
         run: |
           set -euo pipefail
-          cd skills/critical-thinking
-          zip -r "${GITHUB_WORKSPACE}/critical-thinking.skill" SKILL.md references scripts \
+          cd skills/natural-english
+          zip -r "${GITHUB_WORKSPACE}/natural-english.skill" SKILL.md references scripts assets \
             -x 'scripts/__pycache__/*'
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            natural-japanese.skill
-            critical-thinking.skill
+            natural-english.skill
           generate_release_notes: true

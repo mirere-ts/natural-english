@@ -1,152 +1,127 @@
-# natural-japanese
+# natural-english
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-[![GitHub release](https://img.shields.io/github/v/release/coji/natural-japanese)](https://github.com/coji/natural-japanese/releases)
 
-AI に書かせた仕事の日本語を、読みやすく直す [Agent Skill](https://code.claude.com/docs/en/skills) です。議事録、レポート、技術記事、PR の説明文などを、新しく書くときにも使えます。
+An [Agent Skill](https://code.claude.com/docs/en/skills) that helps AI write and revise work documents in clear, natural English. It covers reports, meeting minutes, internal guides, research memos, proposals, slide outlines, technical articles, PR descriptions, emails, and blog posts or essays.
 
-> **English summary:** An Agent Skill that makes AI-written Japanese work documents read naturally. It never adds facts, opinions, or certainty that the original did not have.
+This is a fork of [coji/natural-japanese](https://github.com/coji/natural-japanese), reworked for English. The original skill's core rules are kept: do not add facts, do not change certainty, and let a script flag suspicious wording while the agent decides in context.
 
-## 直すとこうなる
+## What it changes
 
-### 何のことか分からない言い回しを、ふだんの言葉に
-
-| 元の文 | 直した文 |
+| Before | After |
 |---|---|
-| ジョブが見たいのは「まだ決着していない行」だけ | ジョブが見たいのは、チェックインも取り消しもされていない行だけ |
-| リマインドの失敗は握りつぶしていません。 | リマインドの Slack 送信が1件でも失敗すると、同じ回の取り消しが実行されません。 |
+| The job only wants "rows that have not been settled yet." | The job only wants rows that have been neither checked in nor canceled. |
+| We are not sweeping reminder failures under the rug. | If even one Slack reminder fails to send, the cancellation for that run is not executed. |
+| This change moves the team's center of gravity. | This change shifts who owns which area. (Read from the ownership table; if you meant priorities, the wording should say so.) |
 
-AI が書いた技術記事と PR の説明文を「読みやすくして」と直させた実際の出力から、うまく直った例を選んでいます。2行目の元の文は、失敗をきちんと扱っているように読めます。その文書の本文に書いてあったのは、1件の失敗で取り消しまで止まるという不具合でした。
+The first two examples are adapted from the original project's README. The third shows the rule for vague phrasing: say what happens, using only facts the source supports, and report the reading when context resolves an ambiguous metaphor.
 
-### 元にないことは足さない。確信の度合いも変えない
+The pass also:
 
-調査レポートを、同じメモから Claude Opus 5.5 に書かせた例です。メモには、解約が増えた理由について未検証の見立てが2つ書いてありました。
+- removes stock phrases, hype, borrowed business metaphors, and throat-clearing
+- breaks the "not X but Y" and "it's not X, it's Y" habit
+- cuts bolding, emoji, and em dashes that decorate instead of inform
+- checks structure and readability paragraph by paragraph
+- lists any number, date, or name that appears only in the revision, so new facts can be removed
 
-| | 書いた文 |
-|---|---|
-| スキルなし | 3月に始めたライトの初月無料キャンペーンとの関係が強く疑われますが、まだ確かめられていません。 |
-| スキルあり | チームからは、次の二つの見立てが出ている。どちらも未検証である。 |
+## Install
 
-スキルなしは、2つの見立てに触れながらも、結論ではキャンペーンとの関係を「強く疑われます」と書いています。スキルありは、メモのとおり2つを並べ、どちらも未検証と書いています。
-
-### 太字を重ねない
-
-5種類の文書について、種類ごとに同じ素材を5つのモデルに渡して書かせました。太字は、スキルなしの25本で551か所、スキルありの25本で13か所でした。
-
-## 使い方
-
-Claude Code・Cursor・Codex など、[skills](https://github.com/vercel-labs/skills) が対応するエージェントでは、次のコマンドでインストールできます。
+With the [skills](https://github.com/vercel-labs/skills) CLI, which works with Claude Code, Cursor, Codex, and other agents:
 
 ```bash
-npx skills add coji/natural-japanese
+npx skills add mirere-ts/natural-english
 ```
 
-画面の案内に従って、インストールするスキルと利用するエージェントを選んでください。詳しくは [skills CLI の説明](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#skills-add) を参照してください。
+Follow the prompts to choose the skill and the agent. See the [skills CLI docs](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#skills-add) for details.
 
-あとは、エージェントに「読みやすくして」「議事録にして」「AI っぽいところを直して」のように頼むだけです。書き換えずに自然さの点数(0〜100)と理由だけを知りたいときは、`/natural-japanese score <ファイル>` を使います。
-
-バージョンごとの変更点は [Releases](https://github.com/coji/natural-japanese/releases) にあります。
+Then ask the agent to "make this clearer," "turn this into minutes," or "remove the AI-sounding parts." To get a score and reasons without changing the file, use `/natural-english score <file>`.
 
 <details>
-<summary>ほかの入れ方(プラグイン・AGENTS.md 経由・手動)</summary>
+<summary>Other ways to install (plugin, AGENTS.md, manual)</summary>
 
-Cursor プラグインとして入れる場合:
-
-Cursor Marketplace での公開は審査待ちです。公開後は Marketplace で `natural-japanese` を探してインストールできます。公開前にローカルで試す場合は、リポジトリのルートで次を実行します。
+Cursor local plugin:
 
 ```bash
-rm -rf ~/.cursor/plugins/local/natural-japanese
-mkdir -p ~/.cursor/plugins/local/natural-japanese
-cp plugin.json ~/.cursor/plugins/local/natural-japanese/
-cp -R skills ~/.cursor/plugins/local/natural-japanese/
+rm -rf ~/.cursor/plugins/local/natural-english
+mkdir -p ~/.cursor/plugins/local/natural-english
+cp plugin.json ~/.cursor/plugins/local/natural-english/
+cp -R skills ~/.cursor/plugins/local/natural-english/
 ```
 
-そのあと Cursor を再起動するか、`Developer: Reload Window` を実行してください。Customize を開くと、`natural-japanese` が Skills に表示されます。
+Restart Cursor or run `Developer: Reload Window`. The skill appears under Customize → Skills.
 
-`AGENTS.md` を経由してスキルを読み込ませる場合は、[OpenSkills](https://github.com/numman-ali/openskills) も使えます。
+Through OpenSkills and `AGENTS.md`:
 
 ```bash
-npx openskills install coji/natural-japanese
+npx openskills install mirere-ts/natural-english
 npx openskills sync
 ```
 
-Claude Code プラグイン:
+Claude Code plugin:
 
 ```
-/plugin marketplace add coji/natural-japanese
-/plugin install natural-japanese@natural-japanese
+/plugin marketplace add mirere-ts/natural-english
+/plugin install natural-english@natural-english
 ```
 
-手動で入れる場合は、[Releases](https://github.com/coji/natural-japanese/releases) から `natural-japanese.skill`(critical-thinking も使うなら `critical-thinking.skill` も)をダウンロードし、エージェントのスキルディレクトリに展開してください。
+Manual install: download `natural-english.skill` from [Releases](https://github.com/mirere-ts/natural-english/releases) and unpack it into your agent's skills directory.
 
 </details>
 
-## 直すときに守ること
+## What the skill protects
 
-元の文書にない事実・数値・意見・方針は足しません。確信の度合いも変えません。「次回また相談する」を「合意した」にすると、書き手が言っていないことを書き手の言葉として伝えてしまうからです。直したあとは元の文書と並べて、足した内容がないかを確かめます。
+When revising, the skill does not add facts, numbers, dates, names, opinions, or policies that are not in the source, and it does not change how certain the source is. "We will discuss it again" does not become "We agreed." After editing, `newfacts.py` lists new numbers, dates, and proper names so they can be checked; the agent still reads for ordinary nouns, certainty, and attribution, which the script cannot catch.
 
-## 苦手なこと
+## What it is not good at
 
-- 英語の言い方を1語ずつ訳した熟語や、動作を名詞にまとめた言い回しは、半分ほど見逃します。書いたモデルにも直すモデルにも、自然に見えるためです
-- effort(モデルが推論にかける量の設定)を下げると、手順の一部を省いて見逃しが増えます。選べる環境では high を使ってください
+- The linter is a collection of pattern checks. Domain terms, quotations, product names, and deliberate voice can trigger it. Findings are leads, not verdicts; the skill says so and records why each one was fixed or kept.
+- The `--experimental` detectors (paragraphs with no specifics, repeated sentence openings) are noisy and should start a closer read, not decide the pass.
+- `newfacts.py` catches new numbers, dates, and names only. It misses details added with ordinary words, changes in certainty or speaker, and a single-word name that appears only at the start of a sentence.
+- No large English-language evaluation has been run for this fork yet. The rules and thresholds come from the original project's design and from inspection of typical AI-written English; treat score bands as a reading aid, not a measurement.
 
-## 決裁者の目で見て直す(critical-thinking)
+## How the checks work
 
-同じリポジトリに、文書の「考え」を決裁者の目で検査して直すスキル `critical-thinking` が入っています。natural-japanese が日本語を直すのに対し、こちらは中身を見ます。対象は稟議書、提案資料、企画書、報告書のような、読んだ人に何かを決めてもらう文書です。評価は、欠陥を仕込んだ架空の稟議書・障害報告書・コンサルの提案資料・社内の制度企画で行っています。
-
-```
-/critical-thinking 稟議書.md    # 全工程。検査して3つまで聞き、直した文書と、端的にした版・組み直した版を作る。full と同じ
-```
-
-入口はこの1つです。文書の中で答えが出ること(矛盾、計算、言い切りの強さ、並びのねじれ)は聞かずに直し、書き手にしか答えられないこと(文書にない事実、決めてもらうことの読み、頼む範囲)だけを3つまで聞いて、答えを本文に入れます。「分からない」と答えた問いは本文を仮定の形にし、残りの問いと合わせて文書とは別のファイル `稟議書.確認事項.md` に出します。直した文書には印も確認事項の節も入らないので、そのまま出せます。書き手の代わりに決めず、本編を元より長くしません。
-
-<details>
-<summary>工程を分けて使う(上級)</summary>
-
-```
-/critical-thinking logic 稟議書.md      # 文書の中で筋が通っているか。矛盾・根拠のない主張・事実と推論の混在・並列のねじれ
-/critical-thinking somosomo 稟議書.md   # そもそも前提は合っているか。他の選択肢・覆る条件・誰のための何か
-/critical-thinking fix 稟議書.md        # 検査の指摘を反映して直す
-/critical-thinking short 稟議書.md      # もっと端的に。detail なら、もっと丁寧に
-/critical-thinking rebuild 稟議書.md    # 構成から組み直す。構成案を出して選んでもらう
-```
-
-logic と somosomo は文書には一文字も書き込まず、行番号つきの問いと `<ファイル>.logic.yaml` を返します。直すかどうかは書き手が決めます。検査は LLM の読みに頼るため、同じ文書を2回かけると指摘は揺れます。
-
-「もっと端的に」「もっと丁寧に」と頼むと、検査で書き出した論理構造(主結論、論点、論拠、根拠の重み)をどの深さまで本文にするかを決めて書き直します。端的は、主張と決裁に要る根拠だけを本編に残し、裏づけは付録に移します。事実と数値は落とさず、矛盾も直さず、主結論と決裁事項は変えません。AI の書いた 3,000〜4,700 字の文書で、本編は 35〜46% になりました。検査のあとで「指摘を反映して直して」と頼むと、答えられる問いは本文で直し、答えられない問いは別ファイルの確認事項に回します。「構成から組み直して」と頼むと、事実と頼む中身は保ったまま論の背骨だけを替え、構成案を2〜3つ出して書き手に選んでもらってから書きます。案のうち1つは必ず「頼む中身を小さくする案」で、検査の問いが決裁事項の前提を疑っているとき、どの問いの答えで元の頼みが倒れるかを示したうえで、縮める・分ける・先に確かめる・取り下げるのどれかを置きます。この案は書き手にしか選べないので、スキルは勝手に選びません。AI に下書きを任せた人は構成を自分の頭に持っていないことが多いので、別の組み立てを見せるのはこの工程の仕事です。
-
-</details>
-
-## 仕組み
-
-疑わしい箇所は [`lint.py`](./skills/natural-japanese/scripts/lint.py) が形態素解析([sudachipy](https://github.com/WorksApplications/sudachi.rs))で検出し、直すかどうかはエージェントが文脈を見て決めます。AI は自分の書き癖に気づきにくいので、検出を機械に任せています。規則と手順はすべて [`SKILL.md`](./skills/natural-japanese/SKILL.md) にあります。
-
-<details>
-<summary>検査スクリプトを単体で使う</summary>
-
-[uv](https://docs.astral.sh/uv/) があれば、スキルを通さずに実行できます。
+Suspicious spots are detected by [`lint.py`](./skills/natural-english/scripts/lint.py), and the agent decides whether to change them. All scripts use only the Python standard library; there is nothing to install.
 
 ```bash
-uv run skills/natural-japanese/scripts/lint.py draft.md                  # 疑わしい表現と直し方
-uv run skills/natural-japanese/scripts/lint.py draft.md --genre tech     # 技術文書向けの基準で
-uv run skills/natural-japanese/scripts/lint.py draft.md --reading-load   # 長すぎる文、続きすぎる漢字など
-uv run skills/natural-japanese/scripts/outline.py draft.md               # 見出しと各段落の先頭文
-uv run skills/natural-japanese/scripts/terms.py draft.md                 # 専門用語の初出と説明の有無
-uv run skills/natural-japanese/scripts/paragraphs.py draft.md            # 段落ごとの確認用の一覧
-uv run skills/natural-japanese/scripts/calques.py draft.md               # 仕組みを場所にたとえた名詞と、機械の処理に当てた動詞の候補
-uv run skills/natural-japanese/scripts/newfacts.py original.md revised.md  # 直した文書にだけある数値・固有名詞
+python3 skills/natural-english/scripts/lint.py draft.md                   # suspicious phrases and how to fix them
+python3 skills/natural-english/scripts/lint.py draft.md --genre tech      # thresholds for technical writing
+python3 skills/natural-english/scripts/lint.py draft.md --reading-load    # long sentences, heavy parentheses, double negatives
+python3 skills/natural-english/scripts/lint.py draft.md --experimental    # noisier detectors, off by default
+python3 skills/natural-english/scripts/outline.py draft.md                # headings and each paragraph's first sentence
+python3 skills/natural-english/scripts/terms.py draft.md                  # acronyms and capitalized terms on first use
+python3 skills/natural-english/scripts/paragraphs.py draft.md             # numbered list for paragraph-by-paragraph review
+python3 skills/natural-english/scripts/calques.py draft.md                # metaphor, anthropomorphism, nominalization candidates
+python3 skills/natural-english/scripts/newfacts.py original.md revised.md # numbers, dates, names found only in the revision
+python3 skills/natural-english/scripts/newfacts.py --git revised.md       # same, against the last commit
 ```
 
-スクリプトを変えたときは、`./dev/check-fixtures.sh` で回帰テストを実行してください(`git config core.hooksPath .githooks` を設定すると、コミット時にも実行されます)。
+Lint JSON output can be fed back to track whether findings were resolved, persisted, or newly introduced:
 
-</details>
+```bash
+python3 skills/natural-english/scripts/lint.py draft.md --json > /tmp/lint-before.json
+# edit draft.md
+python3 skills/natural-english/scripts/lint.py draft.md --json --baseline /tmp/lint-before.json
+```
 
-## 参考にした資料
+The rules and the working procedure are in [`SKILL.md`](./skills/natural-english/SKILL.md). Document-type guidance is in [`references/doctypes/`](./skills/natural-english/references/doctypes/), scoring is in [`references/diagnose.md`](./skills/natural-english/references/diagnose.md), and the fallback for environments without Python is in [`references/manual-checklist.md`](./skills/natural-english/references/manual-checklist.md).
 
-- [AI臭さを消した日本語執筆エージェントの設計(なつ「いとおり」)](https://note.com/art_reflection/n/n7ffd5ce3320c):機械による検出と文脈による判断を分ける考え方
-- [日本語技術文書の文章規範(k16shikano)](https://gist.github.com/k16shikano/fd287c3133457c4fd8f5601d34aa817d):LLM に特有の空虚な言い回しの分類
-- [meiseki(bamboo-nova)](https://github.com/bamboo-nova/meiseki):機械検出と LLM による推敲の組み合わせ方
+For development, run the fixture check and the unit tests:
 
-## ライセンス
+```bash
+./dev/check-fixtures.sh
+python3 -m unittest discover -s dev -p 'test_*.py'
+```
 
-MIT ライセンスです。詳しくは [LICENSE](./LICENSE) を見てください。
+Enable the pre-commit hook with `git config core.hooksPath .githooks`.
+
+## Differences from natural-japanese
+
+- The rules, examples, and document-type references are rewritten for English prose rather than translated from Japanese.
+- The Japanese morphological linter (`sudachipy`) is replaced by English phrase and structure checks using the standard library.
+- `calques.py` looks for English business metaphors, anthropomorphism, nominalizations, and weak verb-plus-noun phrases instead of Japanese loan translations.
+- The `critical-thinking` skill and the Japanese research corpus are not included in this fork. The [original repository](https://github.com/coji/natural-japanese) has both.
+
+## Credits and license
+
+Adapted from [coji/natural-japanese](https://github.com/coji/natural-japanese) by coji, used under the MIT License. This English edition is maintained at [mirere-ts/natural-english](https://github.com/mirere-ts/natural-english). See [LICENSE](./LICENSE).
